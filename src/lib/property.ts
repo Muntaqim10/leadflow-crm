@@ -13,4 +13,7 @@ export const PROPERTY = {
   roomTaxPct: pct(process.env.NEXT_PUBLIC_ROOM_TAX_PCT, 15),
   eventTaxPct: pct(process.env.NEXT_PUBLIC_EVENT_TAX_PCT, 6),
   eventGratuityPct: pct(process.env.NEXT_PUBLIC_EVENT_GRATUITY_PCT, 20),
+  // Whether event tax is charged on the gratuity as well as the rental. Varies by
+  // jurisdiction; set NEXT_PUBLIC_EVENT_TAX_ON_GRATUITY=false where it is not.
+  eventTaxOnGratuity: process.env.NEXT_PUBLIC_EVENT_TAX_ON_GRATUITY !== 'false',
 };

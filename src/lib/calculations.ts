@@ -76,11 +76,12 @@ export const formatCreatedDateDisplay = (createdAt?: string): string => {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-// Event room charges: gratuity is added to the rental, and tax applies to both the
-// rental and that gratuity.
+// Event room charges: gratuity is added to the rental, and tax applies to the rental
+// and, where the property's jurisdiction requires it, to that gratuity too.
 // Rates are per property; see src/lib/property.ts.
 export const EVENT_ROOM_GRATUITY_RATE = PROPERTY.eventGratuityPct / 100;
 export const EVENT_ROOM_TAX_RATE = PROPERTY.eventTaxPct / 100;
+export const EVENT_TAX_BASIS = PROPERTY.eventTaxOnGratuity ? 'on rental + gratuity' : 'on rental';
 
 export interface EventRoomCharges {
   rental: number;
@@ -92,7 +93,7 @@ export interface EventRoomCharges {
 export const calculateEventRoomCharges = (eventRoomRate: string | number): EventRoomCharges => {
   const rental = (typeof eventRoomRate === 'number' ? eventRoomRate : parseFloat(eventRoomRate)) || 0;
   const gratuity = rental * EVENT_ROOM_GRATUITY_RATE;
-  const tax = (rental + gratuity) * EVENT_ROOM_TAX_RATE;
+  const tax = (PROPERTY.eventTaxOnGratuity ? rental + gratuity : rental) * EVENT_ROOM_TAX_RATE;
   return { rental, gratuity, tax, total: rental + gratuity + tax };
 };
 

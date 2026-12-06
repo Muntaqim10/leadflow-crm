@@ -15,7 +15,9 @@ import {
   formatRoomDetailsDisplay,
   formatLocalDate,
   calculateEstimatedRevenue,
-  getLeadBookingType
+  getLeadBookingType,
+  calculateEventRoomCharges,
+  EVENT_TAX_BASIS
 } from '@/lib/calculations';
 import { PROPERTY } from '@/lib/property';
 
@@ -1094,8 +1096,7 @@ export default function App() {
       const { roomTaxPct, eventTaxPct, eventGratuityPct } = PROPERTY;
 
       const guestRoomsTax = totalRoomsRev * (roomTaxPct / 100);
-      const eventTax = eventRate * (eventTaxPct / 100);
-      const eventGratuity = eventRate * (eventGratuityPct / 100);
+      const { tax: eventTax, gratuity: eventGratuity } = calculateEventRoomCharges(eventRate);
       const grandTotal = totalRoomsRev + guestRoomsTax + eventRate + eventTax + eventGratuity + totalAccessories;
 
       const html = `
@@ -1164,7 +1165,7 @@ export default function App() {
                 })}</td>
               </tr>
               <tr>
-                <td style="color: #475569;">Event Space Tax (${eventTaxPct}%):</td>
+                <td style="color: #475569;">Event Space Tax (${eventTaxPct}% ${EVENT_TAX_BASIS}):</td>
                 <td style="text-align: right; font-weight: bold; color: #E11D48;">$${eventTax.toLocaleString(undefined, {
                   minimumFractionDigits: 2
                 })}</td>

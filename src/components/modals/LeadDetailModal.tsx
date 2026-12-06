@@ -17,7 +17,8 @@ import {
   formatCreatedDateDisplay,
   calculateEventRoomCharges,
   EVENT_ROOM_GRATUITY_RATE,
-  EVENT_ROOM_TAX_RATE
+  EVENT_ROOM_TAX_RATE,
+  EVENT_TAX_BASIS
 } from '@/lib/calculations';
 
 interface LeadDetailModalProps {
@@ -612,7 +613,7 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                         </div>
                         <div className="flex justify-between text-slate-600">
                           <span>
-                            Tax ({+(EVENT_ROOM_TAX_RATE * 100).toFixed(3)}% on rental + gratuity)
+                            Tax ({+(EVENT_ROOM_TAX_RATE * 100).toFixed(3)}% {EVENT_TAX_BASIS})
                           </span>
                           <span className="font-semibold text-slate-800">
                             ${eventRoomCharges.tax.toFixed(2)}
