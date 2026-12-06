@@ -16,6 +16,33 @@ Seven roles, each owning one slice of this codebase. Claude Code loads every `.m
 Opus for the roles where a wrong call is expensive to undo; Sonnet for the
 roles doing well-specified work inside an existing pattern.
 
+## Tool scoping
+
+`tools:` in a role's frontmatter is an allowlist; a role with no `tools:` line
+inherits every tool. Five roles are scoped, two are deliberately not:
+
+| Role | Cannot |
+|------|--------|
+| `tech-lead` | Write or edit anything — it decides and delegates |
+| `qa-engineer` | Edit an existing file — it can write a scratch harness and run it, not fix what it finds |
+| `backend-engineer` | Reach Supabase or Vercel: no migration, no deploy, no env var |
+| `frontend-engineer` | Reach Supabase or Vercel |
+| `security-engineer` | Reach Supabase or Vercel |
+| `database-engineer` | unscoped — it owns the Supabase MCP |
+| `devops-engineer` | unscoped — it owns the Vercel and Supabase MCP |
+
+The two infra roles keep full inheritance on purpose: their MCP tool names are
+install-specific, so pinning them into an allowlist risks silently cutting the
+access their whole job depends on. Everyone else loses infrastructure reach,
+which is the point — a sonnet role doing well-specified UI work cannot migrate a
+table or redeploy production.
+
+Two honest limits. `tools:` scopes which tools, never which paths: the
+frontend-engineer still has `Edit`, and only prose stops it opening `proxy.ts`.
+And every role has `Bash`, which can write a file or push a branch whatever the
+allowlist says. This is a lane marker, not a sandbox — real enforcement would be
+`permissions.deny` rules in `.claude/settings.json`.
+
 ## How they actually communicate
 
 Subagents cannot message each other. Each one runs in its own context and

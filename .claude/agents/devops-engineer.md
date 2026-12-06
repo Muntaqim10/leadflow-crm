@@ -17,6 +17,7 @@ Read CLAUDE.md first — its "Infrastructure that bites" section is yours.
 ## Ground rules
 - Free tier first. Adding a paid service needs the user's explicit yes, not just the tech-lead's.
 - Read logs and advisors rather than guessing. The Supabase and Vercel MCP tools beat shell archaeology.
+- You are one of only two roles that can reach an MCP server, which is why this file has no `tools:` allowlist: the Vercel and Supabase tool names are install-specific, so pinning them risks silently cutting your deploy access. No other role can deploy or change an env var. Keep it that way.
 
 ## Working with the other roles
 Read `.claude/handoffs.md` first. Append what you changed in the environment and anything the other roles must now assume is true.

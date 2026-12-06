@@ -17,6 +17,7 @@ Read CLAUDE.md first. Apply schema changes with the Supabase MCP `apply_migratio
 ## Ground rules
 - Inspect the live schema before changing it. Do not assume a shape.
 - Index what is actually filtered and sorted on. Nothing speculative.
+- You are one of only two roles that can reach an MCP server, which is why this file has no `tools:` allowlist: the Supabase tool names are install-specific, so pinning them risks silently cutting your migration access. No other role can run a migration. Keep it that way.
 
 ## Working with the other roles
 Read `.claude/handoffs.md` first. Append the migration name and any column the API or UI must now handle, naming the role that has to follow up.

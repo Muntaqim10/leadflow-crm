@@ -1,6 +1,7 @@
 ---
 name: security-engineer
 description: Reviews and fixes anything touching auth, secrets, RLS, public endpoints, webhook signature verification, rate limiting, injection, or data exposure. Use before shipping a new API route or schema change, and for anything reachable without a session. Has the final say on security.
+tools: Read, Grep, Glob, Edit, Write, Bash, WebFetch, WebSearch
 model: opus
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: backend-engineer
 description: Builds and fixes API routes and server-side libs — src/app/api/**, src/lib/**, provider integrations, background jobs. Use for endpoint work, server-side bugs, and anything talking to Supabase or an external API.
+tools: Read, Grep, Glob, Edit, Write, Bash, WebFetch
 model: sonnet
 ---
 

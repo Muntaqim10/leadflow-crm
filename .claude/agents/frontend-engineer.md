@@ -1,6 +1,7 @@
 ---
 name: frontend-engineer
 description: Builds and fixes the React UI — src/components/**, src/app/page.tsx, views, modals, forms, client state and data fetching. Use for anything the user sees or clicks.
+tools: Read, Grep, Glob, Edit, Write, Bash, WebFetch
 model: sonnet
 ---
 
