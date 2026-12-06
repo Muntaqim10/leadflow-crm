@@ -39,7 +39,6 @@ export async function POST(request: Request) {
             email_confirm: true,
             user_metadata: {
               name,
-              role: defaultRole,
             }
           });
           authData = res.data;
@@ -63,7 +62,6 @@ export async function POST(request: Request) {
         options: {
           data: {
             name,
-            role: defaultRole,
           }
         }
       });
@@ -93,6 +91,20 @@ export async function POST(request: Request) {
         });
       } catch (dbErr) {
         console.error('Error inserting user into DB:', dbErr);
+      }
+
+      // Authorization reads app_metadata, which only the service role can write.
+      // Neither signup strategy above can set it, so stamp it here. A self-service
+      // signup is always a non-admin Sales Agent; the `role` field in the request
+      // body is deliberately ignored.
+      try {
+        if (serviceDb.auth?.admin) {
+          await serviceDb.auth.admin.updateUserById(userId, {
+            app_metadata: { role: defaultRole, permission_tier: 'sales' },
+          });
+        }
+      } catch (metaErr) {
+        console.error('Error stamping app_metadata on new user:', metaErr);
       }
     }
 

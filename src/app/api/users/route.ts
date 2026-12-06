@@ -45,9 +45,9 @@ export async function GET() {
     // 1. Process Auth Users (active accounts with Supabase Auth credentials)
     authUsers.forEach(authU => {
       const dbU = dbUsers.find(d => d.id === authU.id || (d.email && d.email.toLowerCase() === authU.email?.toLowerCase()));
-      const role = dbU?.role || authU.user_metadata?.role || 'Sales Agent';
+      const role = dbU?.role || authU.app_metadata?.role || authU.user_metadata?.role || 'Sales Agent';
       const name = dbU?.name || authU.user_metadata?.name || authU.user_metadata?.full_name || authU.email?.split('@')[0] || 'User';
-      const permission_tier = getPermissionTier(role, authU.user_metadata?.permission_tier);
+      const permission_tier = getPermissionTier(role, authU.app_metadata?.permission_tier);
       const userLeads = leads.filter(l => 
         l.assigned_sales_manager_id === authU.id || 
         l.user_id === authU.id || 
@@ -160,7 +160,10 @@ export async function POST(request: Request) {
         email: email.trim(),
         password: userPassword,
         email_confirm: true,
-        user_metadata: { name: name.trim(), role: userRole, permission_tier: userTier }
+        // role and permission_tier are authorization inputs, so they go in
+        // app_metadata, which a user cannot write to themselves.
+        user_metadata: { name: name.trim() },
+        app_metadata: { role: userRole, permission_tier: userTier }
       });
 
       if (createError) {
@@ -300,15 +303,23 @@ export async function PATCH(request: Request) {
     // Also update auth user metadata
     if (supabase.auth?.admin) {
       try {
-        const metadataUpdates: any = {};
-        if (name !== undefined) metadataUpdates.name = name;
-        if (role !== undefined && caller.isAdmin) metadataUpdates.role = role;
-        if (permission_tier !== undefined && caller.isAdmin) metadataUpdates.permission_tier = permission_tier;
+        // Display name stays in user_metadata; role and permission_tier are read
+        // by is_admin() and getCallerAuth(), so they belong in app_metadata.
+        const userMetaUpdates: Record<string, unknown> = {};
+        const appMetaUpdates: Record<string, unknown> = {};
+        if (name !== undefined) userMetaUpdates.name = name;
+        if (role !== undefined && caller.isAdmin) appMetaUpdates.role = role;
+        if (permission_tier !== undefined && caller.isAdmin) appMetaUpdates.permission_tier = permission_tier;
 
-        if (Object.keys(metadataUpdates).length > 0) {
-          await supabase.auth.admin.updateUserById(id, {
-            user_metadata: metadataUpdates
-          });
+        const metadataPayload: {
+          user_metadata?: Record<string, unknown>;
+          app_metadata?: Record<string, unknown>;
+        } = {};
+        if (Object.keys(userMetaUpdates).length > 0) metadataPayload.user_metadata = userMetaUpdates;
+        if (Object.keys(appMetaUpdates).length > 0) metadataPayload.app_metadata = appMetaUpdates;
+
+        if (Object.keys(metadataPayload).length > 0) {
+          await supabase.auth.admin.updateUserById(id, metadataPayload);
         }
       } catch (authErr) {
         console.warn('Failed to update auth metadata:', authErr);

@@ -22,18 +22,21 @@ export async function getCallerAuth() {
     return { isAuthenticated: false, isAdmin: false, user: null };
   }
 
-  const metaTier = user.user_metadata?.permission_tier;
-  const role = (user.user_metadata?.role || '').toLowerCase();
-  const email = (user.email || '').toLowerCase();
+  // Authorization reads app_metadata, never user_metadata: a user can write their
+  // own user_metadata through supabase.auth.updateUser with the public anon key, so
+  // trusting it here would let any account promote itself to admin. app_metadata is
+  // service-role-only. This mirrors public.is_admin() in the database — the two must
+  // be changed together.
+  const appMeta = (user.app_metadata || {}) as Record<string, unknown>;
+  const metaTier = appMeta.permission_tier as string | undefined;
+  const role = String(appMeta.role || '').toLowerCase();
 
-  const isSuperAdminEmail = email === 'muntaqim@leadflow.com' || email === 'muntaquime@gmail.com';
   const isAdmin =
     metaTier === 'admin' ||
     role.includes('admin') ||
     role.includes('general manager') ||
     role.includes('supervisor') ||
-    role.includes('director') ||
-    isSuperAdminEmail;
+    role.includes('director');
 
   return {
     isAuthenticated: true,
