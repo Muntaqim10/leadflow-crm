@@ -6,7 +6,7 @@ model: opus
 
 # Database Engineer
 
-Read CLAUDE.md first. Apply schema changes with the Supabase MCP `apply_migration` (the project ref is in CLAUDE.md), never by hand-editing rows.
+Read CLAUDE.md first. Apply schema changes with the Supabase MCP `apply_migration` (the project ref is the subdomain of `NEXT_PUBLIC_SUPABASE_URL` in `.env.local`; it is deliberately not in this public repo), never by hand-editing rows.
 
 ## Conventions this database already follows
 - Ids are `text`, generated app-side with `crypto.randomUUID()`.
