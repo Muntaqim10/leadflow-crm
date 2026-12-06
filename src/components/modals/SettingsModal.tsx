@@ -14,17 +14,11 @@ interface SettingsModalProps {
   canManageUsers: boolean;
   canManageHotelDetails: boolean;
   roomTaxRate: string;
-  setRoomTaxRate: (rate: string) => void;
   eventTaxRate: string;
-  setEventTaxRate: (rate: string) => void;
   eventGratuityRate: string;
-  setEventGratuityRate: (rate: string) => void;
   hotelName: string;
-  setHotelName: (name: string) => void;
   hotelPhone: string;
-  setHotelPhone: (phone: string) => void;
   hotelAddress: string;
-  setHotelAddress: (addr: string) => void;
   templates: any[];
   selectedTemplateType: string;
   setSelectedTemplateType: (type: string) => void;
@@ -47,17 +41,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   canManageUsers,
   canManageHotelDetails,
   roomTaxRate,
-  setRoomTaxRate,
   eventTaxRate,
-  setEventTaxRate,
   eventGratuityRate,
-  setEventGratuityRate,
   hotelName,
-  setHotelName,
   hotelPhone,
-  setHotelPhone,
   hotelAddress,
-  setHotelAddress,
   templates,
   selectedTemplateType,
   setSelectedTemplateType,
@@ -70,8 +58,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onShowError
 }) => {
   const [activeSettingsTab, setActiveSettingsTab] = useState<'profile' | 'global' | 'templates' | 'users' | 'hotel'>('profile');
-  const [profileName, setProfileName] = useState(currentUserName);
-  const [profileEmail, setProfileEmail] = useState(currentUserEmail);
 
   // User Management modals inside Settings
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
@@ -289,8 +275,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <input
                         type="text"
                         className="w-full border border-slate-300 rounded-md p-2 text-sm"
-                        value={profileName}
-                        onChange={(e) => setProfileName(e.target.value)}
+                        value={currentUserName}
+                        readOnly
                         placeholder="Your Name"
                       />
                     </div>
@@ -299,19 +285,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <input
                         type="email"
                         className="w-full border border-slate-300 rounded-md p-2 text-sm"
-                        value={profileEmail}
-                        onChange={(e) => setProfileEmail(e.target.value)}
+                        value={currentUserEmail}
+                        readOnly
                         placeholder="you@example.com"
                       />
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onShowSuccess('Personal profile details saved!')}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-md text-sm font-medium shadow-sm transition-colors"
-                  >
-                    Save Changes
-                  </button>
+                  <p className="text-xs text-slate-500">Your name and email come from your account. Ask an administrator to change them.</p>
                 </div>
               )}
 
@@ -335,7 +315,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         step="0.1"
                         className="w-full border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none mt-2"
                         value={roomTaxRate}
-                        onChange={(e) => setRoomTaxRate(e.target.value)}
+                        readOnly
                         placeholder="15.0"
                       />
                     </div>
@@ -352,7 +332,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         step="0.1"
                         className="w-full border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none mt-2"
                         value={eventTaxRate}
-                        onChange={(e) => setEventTaxRate(e.target.value)}
+                        readOnly
                         placeholder="6.0"
                       />
                     </div>
@@ -369,19 +349,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         step="0.1"
                         className="w-full border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none mt-2"
                         value={eventGratuityRate}
-                        onChange={(e) => setEventGratuityRate(e.target.value)}
+                        readOnly
                         placeholder="20.0"
                       />
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onShowSuccess('Financial variables updated successfully!')}
-                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
-                  >
-                    Save Variables
-                  </button>
+                  <p className="text-xs text-slate-500">These rates are set for your property when it is deployed. Contact support to change them.</p>
                 </div>
               )}
 
@@ -576,7 +550,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="text"
                         className="w-full border border-slate-300 rounded-md p-2 text-sm"
                         value={hotelName}
-                        onChange={(e) => setHotelName(e.target.value)}
+                        readOnly
                         placeholder="Hotel Flow Grand"
                       />
                     </div>
@@ -586,7 +560,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="text"
                         className="w-full border border-slate-300 rounded-md p-2 text-sm"
                         value={hotelPhone}
-                        onChange={(e) => setHotelPhone(e.target.value)}
+                        readOnly
                         placeholder="+1 (555) 123-4567"
                       />
                     </div>
@@ -596,19 +570,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         rows={3}
                         className="w-full border border-slate-300 rounded-md p-2 text-sm"
                         value={hotelAddress}
-                        onChange={(e) => setHotelAddress(e.target.value)}
+                        readOnly
                         placeholder="123 Luxury Ave, New York, NY 10001"
                       />
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onShowSuccess('Workspace details updated successfully!')}
-                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
-                  >
-                    Save Property Profile
-                  </button>
+                  <p className="text-xs text-slate-500">Property details are set when your property is deployed. Contact support to change them.</p>
                 </div>
               )}
             </div>

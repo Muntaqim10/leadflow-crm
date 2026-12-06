@@ -605,14 +605,14 @@ export const LeadDetailModal: React.FC<LeadDetailModalProps> = ({
                           </span>
                         </div>
                         <div className="flex justify-between text-slate-600">
-                          <span>Gratuity ({Math.round(EVENT_ROOM_GRATUITY_RATE * 100)}%)</span>
+                          <span>Gratuity ({+(EVENT_ROOM_GRATUITY_RATE * 100).toFixed(3)}%)</span>
                           <span className="font-semibold text-slate-800">
                             ${eventRoomCharges.gratuity.toFixed(2)}
                           </span>
                         </div>
                         <div className="flex justify-between text-slate-600">
                           <span>
-                            Tax ({Math.round(EVENT_ROOM_TAX_RATE * 100)}% on rental + gratuity)
+                            Tax ({+(EVENT_ROOM_TAX_RATE * 100).toFixed(3)}% on rental + gratuity)
                           </span>
                           <span className="font-semibold text-slate-800">
                             ${eventRoomCharges.tax.toFixed(2)}

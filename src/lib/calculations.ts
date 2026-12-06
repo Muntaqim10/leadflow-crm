@@ -1,3 +1,4 @@
+import { PROPERTY } from './property';
 import { Lead, ParsedRoomDetails, BookingTypeInfo } from '@/types/crm';
 
 // Date Helpers
@@ -77,8 +78,9 @@ export const formatCreatedDateDisplay = (createdAt?: string): string => {
 
 // Event room charges: gratuity is added to the rental, and tax applies to both the
 // rental and that gratuity.
-export const EVENT_ROOM_GRATUITY_RATE = 0.2;
-export const EVENT_ROOM_TAX_RATE = 0.06;
+// Rates are per property; see src/lib/property.ts.
+export const EVENT_ROOM_GRATUITY_RATE = PROPERTY.eventGratuityPct / 100;
+export const EVENT_ROOM_TAX_RATE = PROPERTY.eventTaxPct / 100;
 
 export interface EventRoomCharges {
   rental: number;

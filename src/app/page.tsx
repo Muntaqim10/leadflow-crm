@@ -17,6 +17,7 @@ import {
   calculateEstimatedRevenue,
   getLeadBookingType
 } from '@/lib/calculations';
+import { PROPERTY } from '@/lib/property';
 
 // Common Components
 import { Sidebar } from '@/components/common/Sidebar';
@@ -199,13 +200,11 @@ export default function App() {
   const [isDayLeadsModalOpen, setIsDayLeadsModalOpen] = useState(false);
 
   // Settings State
-  const [roomTaxRate, setRoomTaxRate] = useState('15.0');
-  const [eventTaxRate, setEventTaxRate] = useState('6.0');
-  const [eventGratuityRate, setEventGratuityRate] = useState('20.0');
-
-  const [hotelName, setHotelName] = useState('Hotel Flow Grand');
-  const [hotelPhone, setHotelPhone] = useState('+1 (555) 123-4567');
-  const [hotelAddress, setHotelAddress] = useState('123 Luxury Ave, New York, NY 10001');
+  // Per-property values come from the deployment's env; see src/lib/property.ts.
+  const roomTaxRate = String(PROPERTY.roomTaxPct);
+  const eventTaxRate = String(PROPERTY.eventTaxPct);
+  const eventGratuityRate = String(PROPERTY.eventGratuityPct);
+  const { name: hotelName, phone: hotelPhone, address: hotelAddress } = PROPERTY;
 
   // Settings Email Template State
   const [selectedSettingsTemplateType, setSelectedSettingsTemplateType] = useState<string>('thank_you');
@@ -1092,9 +1091,7 @@ export default function App() {
         `;
       }
 
-      const roomTaxPct = parseFloat(roomTaxRate) || 15;
-      const eventTaxPct = parseFloat(eventTaxRate) || 6;
-      const eventGratuityPct = parseFloat(eventGratuityRate) || 20;
+      const { roomTaxPct, eventTaxPct, eventGratuityPct } = PROPERTY;
 
       const guestRoomsTax = totalRoomsRev * (roomTaxPct / 100);
       const eventTax = eventRate * (eventTaxPct / 100);
@@ -1917,17 +1914,11 @@ export default function App() {
         canManageUsers={canManageUsers}
         canManageHotelDetails={canManageHotelDetails}
         roomTaxRate={roomTaxRate}
-        setRoomTaxRate={setRoomTaxRate}
         eventTaxRate={eventTaxRate}
-        setEventTaxRate={setEventTaxRate}
         eventGratuityRate={eventGratuityRate}
-        setEventGratuityRate={setEventGratuityRate}
         hotelName={hotelName}
-        setHotelName={setHotelName}
         hotelPhone={hotelPhone}
-        setHotelPhone={setHotelPhone}
         hotelAddress={hotelAddress}
-        setHotelAddress={setHotelAddress}
         templates={templates}
         selectedTemplateType={selectedSettingsTemplateType}
         setSelectedTemplateType={setSelectedSettingsTemplateType}
