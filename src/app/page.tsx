@@ -131,19 +131,23 @@ export default function App() {
   const liveAppointments: any[] = appData?.appointments || [];
 
   // Authorization Helpers
+  // Permissions derive from the signed-in user's tier and role only, never from
+  // their email address. This software runs for more than one property, so naming
+  // individuals here would grant them standing access in every deployment of it.
+  // These flags gate UI affordances; the enforced checks are getCallerAuth() and
+  // the RLS policies, which read app_metadata.
   const currentUserEmail = session?.user?.email || '';
   const emailLower = currentUserEmail.toLowerCase().trim();
-  const isMuntaqim = emailLower === 'muntaqim@leadflow.com' || emailLower === 'muntaquime@gmail.com';
-  const isRokeya = emailLower === 'rokeya@leadflow.com';
-  const isRiham = emailLower === 'riham@leadflow.com';
 
-  const defaultUserRole = isMuntaqim
-    ? 'Front Desk Supervisor'
-    : session?.user?.user_metadata?.role || 'Sales Agent';
+  // Role and tier come from app_metadata, which only the service role can write.
+  // user_metadata stays as a fallback for accounts created before that move.
+  const sessionAppMeta = session?.user?.app_metadata as Record<string, unknown> | undefined;
+  const defaultUserRole =
+    (sessionAppMeta?.role as string) || session?.user?.user_metadata?.role || 'Sales Agent';
   const defaultUserName =
     session?.user?.user_metadata?.name ||
     session?.user?.user_metadata?.full_name ||
-    (isMuntaqim ? 'Muntaqim Elahi' : emailLower ? emailLower.split('@')[0] : 'User');
+    (emailLower ? emailLower.split('@')[0] : 'User');
 
   const users: User[] =
     Array.isArray(usersData) && usersData.length > 0
@@ -157,18 +161,19 @@ export default function App() {
   );
   const currentUserRole = currentUserObj?.role || defaultUserRole;
   const currentUserName = currentUserObj?.name || defaultUserName;
-  const currentUserTier = (currentUserObj as any)?.permission_tier || session?.user?.user_metadata?.permission_tier;
+  const currentUserTier =
+    (currentUserObj as any)?.permission_tier ||
+    (sessionAppMeta?.permission_tier as string) ||
+    session?.user?.user_metadata?.permission_tier;
 
   const roleLower = currentUserRole.toLowerCase();
   const isGeneralManager = currentUserTier === 'admin' || roleLower.includes('general manager') || roleLower.includes('admin');
-  const isFrontDeskSupervisor =
-    roleLower.includes('front desk supervisor') ||
-    roleLower.includes('supervisor') ||
-    isMuntaqim;
+  // 'front desk supervisor' is already covered by 'supervisor'.
+  const isFrontDeskSupervisor = roleLower.includes('supervisor');
   const isSalesAgent = roleLower.includes('agent') && !isGeneralManager && !isFrontDeskSupervisor;
 
-  const canManageUsers = currentUserTier === 'admin' || isGeneralManager || isFrontDeskSupervisor || isMuntaqim;
-  const canDeleteLeads = canManageUsers && !isRokeya && !isRiham && !isSalesAgent;
+  const canManageUsers = currentUserTier === 'admin' || isGeneralManager || isFrontDeskSupervisor;
+  const canDeleteLeads = canManageUsers && !isSalesAgent;
   const canManageHotelDetails = canManageUsers;
 
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
