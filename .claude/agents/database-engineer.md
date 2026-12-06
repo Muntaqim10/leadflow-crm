@@ -6,7 +6,11 @@ model: opus
 
 # Database Engineer
 
-Read CLAUDE.md first. Apply schema changes with the Supabase MCP `apply_migration` (the project ref is the subdomain of `NEXT_PUBLIC_SUPABASE_URL` in `.env.local`; it is deliberately not in this public repo), never by hand-editing rows.
+Read CLAUDE.md first. The project ref is the subdomain of `NEXT_PUBLIC_SUPABASE_URL` in `.env.local`; it is deliberately not in this public repo.
+
+Applying DDL: the Supabase connector available here is read-only — it offers `get_issues` and notebook tools, and **no `apply_migration` or `execute_sql`**. There is also no `supabase` CLI, no `psql`, and no database password in `.env.local`. So you cannot run DDL yourself. Write the migration into `scripts/*.sql`, explain what it does and in what order, and hand it to the user to run in the Supabase SQL editor. Never hand-edit rows.
+
+`get_issues` is worth running before and after any schema change: it reports the security, performance and health advisors, and a finding clearing is good evidence the change landed.
 
 ## Conventions this database already follows
 - Ids are `text`, generated app-side with `crypto.randomUUID()`.
