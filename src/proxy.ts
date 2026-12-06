@@ -1,60 +1,25 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { Ratelimit } from '@upstash/ratelimit';
-import { Redis } from '@upstash/redis';
+import { rateLimit } from '@/lib/rate-limit';
 
-// Conditionally create rate limiters to avoid crashing if env vars are missing
-const hasUpstash = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN;
-
-const loginRateLimit = hasUpstash ? new Ratelimit({
-  redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(5, '1 m'),
-  analytics: false,
-}) : null;
-
-const resetRateLimit = hasUpstash ? new Ratelimit({
-  redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(3, '1 h'),
-  analytics: false,
-}) : null;
-
-const emailRateLimit = hasUpstash ? new Ratelimit({
-  redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(10, '1 m'),
-  analytics: false,
-}) : null;
+// rateLimit() uses Upstash when configured and falls back to an in-memory map
+// when Redis errors, so a Redis outage degrades limiting instead of 500ing
+// every auth and email request.
+const tooMany = (msg: string) => NextResponse.json({ error: msg }, { status: 429 });
 
 export default async function proxy(request: NextRequest) {
   const ip = request.headers.get('x-forwarded-for') || '127.0.0.1';
   const path = request.nextUrl.pathname;
 
-  // 1. Rate Limiting for Auth Routes
+  // 1. Rate limiting
   if (path === '/api/auth/login' || path === '/api/auth/signup' || path === '/api/auth/register') {
-    if (loginRateLimit) {
-      const { success } = await loginRateLimit.limit(`auth_${ip}`);
-      if (!success) {
-        return NextResponse.json({ error: 'Too many authentication attempts, please try again later.' }, { status: 429 });
-      }
-    }
+    if (!(await rateLimit(`auth_${ip}`, 5, 60))) return tooMany('Too many authentication attempts, please try again later.');
   }
-
   if (path === '/api/auth/forgot-password') {
-    if (resetRateLimit) {
-      const { success } = await resetRateLimit.limit(`reset_${ip}`);
-      if (!success) {
-        return NextResponse.json({ error: 'Too many reset attempts, please try again later.' }, { status: 429 });
-      }
-    }
+    if (!(await rateLimit(`reset_${ip}`, 3, 3600))) return tooMany('Too many reset attempts, please try again later.');
   }
-
-  // Rate Limiting for Email Routes
   if (path.startsWith('/api/email/')) {
-    if (emailRateLimit) {
-      const { success } = await emailRateLimit.limit(`email_${ip}`);
-      if (!success) {
-        return NextResponse.json({ error: 'Too many email requests, please try again later.' }, { status: 429 });
-      }
-    }
+    if (!(await rateLimit(`email_${ip}`, 10, 60))) return tooMany('Too many email requests, please try again later.');
   }
 
   // 2. Auth Protection for API Routes
