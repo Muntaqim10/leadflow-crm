@@ -2,9 +2,15 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/lib/db';
+import { getCallerAuth } from '@/lib/auth';
 
 export async function POST(request: Request) {
   try {
+    const caller = await getCallerAuth();
+    if (!caller.isAuthenticated) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { logId, leadId, action, finalContent, wasEdited } = body;
 

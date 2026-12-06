@@ -11,7 +11,8 @@ No test runner exists. `npx tsc --noEmit` and `npm run lint` are the checks. For
 
 ## Auth and data access
 - Supabase Auth. `/api/auth/login` signs in server-side and sets an httpOnly `auth_token` cookie holding the access token.
-- `src/proxy.ts` is middleware over `/api/:path*`: it 401s any `/api/*` request without that cookie. `/api/auth/*` and `/api/cron/*` are the only exemptions. **A new public endpoint must be exempted there or it fails with "Unauthorized" no matter what the route does.**
+- `src/proxy.ts` is middleware over `/api/:path*`: it 401s any `/api/*` request without that cookie. `/api/auth/*`, `/api/cron/*` and `/api/messages/webhook` are the exemptions. **A new public endpoint must be exempted there or it fails with "Unauthorized" no matter what the route does.**
+- **The proxy only checks that the cookie is PRESENT, never that it is valid**, so `Cookie: auth_token=anything` gets past it. It is a coarse gate, not authentication — Next's own proxy docs say it "should not be used as a full session management or authorization solution". Every non-exempt route must call `getCallerAuth()` from [src/lib/auth.ts](src/lib/auth.ts) and 401 on `!isAuthenticated` — that is what verifies the token against Supabase. This matters most on a route using the service-role client, where RLS is no backstop: `/api/messages` and `/api/email/log` were reachable unauthenticated for exactly this reason.
 - `getSupabaseClient()` in [src/lib/db.ts](src/lib/db.ts): default forwards the user's token (RLS applies); `true` uses the service role key and bypasses RLS. Service role only where a user genuinely cannot act for themselves.
 - RLS is enabled on `users`, `email_log`, `follow_ups` with no policies, so those are service-role-only today. The anon key is public by design; never let a server-only key reach a `NEXT_PUBLIC_*` var.
 

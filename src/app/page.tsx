@@ -53,6 +53,7 @@ export default function App() {
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authName, setAuthName] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [authError, setAuthError] = useState('');
   const [authSubmitting, setAuthSubmitting] = useState(false);
 
@@ -569,7 +570,8 @@ export default function App() {
           email: authEmail.trim(),
           password: authPassword,
           name: authName.trim(),
-          role: 'Sales Agent'
+          role: 'Sales Agent',
+          inviteCode: inviteCode.trim()
         })
       });
       const data = await res.json();
@@ -1580,6 +1582,8 @@ export default function App() {
         authSubmitting={authSubmitting}
         handleSignIn={handleSignIn}
         handleSignUp={handleSignUp}
+        inviteCode={inviteCode}
+        setInviteCode={setInviteCode}
         handleForgotPassword={handleForgotPassword}
         handleResetPassword={handleResetPassword}
       />

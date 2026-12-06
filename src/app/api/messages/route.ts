@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/lib/db';
+import { getCallerAuth } from '@/lib/auth';
 import { sendSms, toE164, SmsConfigError, isSmsConfigured } from '@/lib/sms';
 import { rateLimit } from '@/lib/rate-limit';
 import crypto from 'crypto';
@@ -10,11 +11,20 @@ export const dynamic = 'force-dynamic';
  * The message thread for one lead.
  *
  * `messages` has RLS enabled with no policies, like email_log and lead_activities,
- * so reads and writes go through the service role. src/proxy.ts is the auth
- * boundary: it rejects any request here without a valid session cookie.
+ * so reads and writes go through the service role and RLS is no backstop here.
+ *
+ * src/proxy.ts is NOT a sufficient auth boundary on its own: it only checks that
+ * an auth_token cookie is PRESENT, never that it is valid, so any string gets
+ * past it. Every handler below must call getCallerAuth(), which verifies the
+ * token against Supabase. Do not remove those checks.
  */
 export async function GET(request: Request) {
   try {
+    const caller = await getCallerAuth();
+    if (!caller.isAuthenticated) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const leadId = new URL(request.url).searchParams.get('leadId');
     if (!leadId) {
       return NextResponse.json({ error: 'Missing leadId' }, { status: 400 });
@@ -41,6 +51,11 @@ export async function GET(request: Request) {
 /** Sends a text to a lead and records it in the thread. */
 export async function POST(request: Request) {
   try {
+    const caller = await getCallerAuth();
+    if (!caller.isAuthenticated) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const { leadId, body } = await request.json();
 
     if (!leadId || !body?.trim()) {

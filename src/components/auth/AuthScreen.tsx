@@ -19,6 +19,8 @@ interface AuthScreenProps {
   setAuthPassword: (password: string) => void;
   authName: string;
   setAuthName: (name: string) => void;
+  inviteCode: string;
+  setInviteCode: (code: string) => void;
   authError: string;
   setAuthError: (error: string) => void;
   successMsg: string;
@@ -39,6 +41,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   setAuthPassword,
   authName,
   setAuthName,
+  inviteCode,
+  setInviteCode,
   authError,
   setAuthError,
   successMsg,
@@ -117,6 +121,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   className="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder-slate-400"
                   placeholder="e.g. Sarah Jenkins"
                 />
+              </div>
+            )}
+
+            {authMode === 'signup' && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Invite Code</label>
+                <input
+                  type="text"
+                  required
+                  autoComplete="off"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  className="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder-slate-400"
+                  placeholder="Provided by your administrator"
+                />
+                <p className="mt-1.5 text-xs text-slate-500">Accounts are issued by your property administrator.</p>
               </div>
             )}
 
